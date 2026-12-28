@@ -367,6 +367,13 @@ public class FlutterTtsPlugin: NSObject, FlutterPlugin, AVSpeechSynthesizerDeleg
   }
 
   public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    // A cancelled utterance (stop(), an audio-session interruption, a route
+    // change) never reaches didFinish: answer the awaiting speak() with 0 so
+    // the caller is not left waiting for the rest of the session.
+    if self.awaitSpeakCompletion && self.speakResult != nil {
+      self.speakResult!(0)
+      self.speakResult = nil
+    }
     self.channel.invokeMethod("speak.onCancel", arguments: nil)
   }
 
